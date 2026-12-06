@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Orbit, Radiation, Save } from 'lucide-react';
+import { Button } from '@ui-sdk/react/button';
 import { ComparisonBarChart } from '../../components/charts/ComparisonBarChart';
 import { TemperatureProfileChart } from '../../components/charts/TemperatureProfileChart';
 import { ThermalDiagram } from '../../components/charts/ThermalDiagram';
@@ -12,7 +13,9 @@ import { ModuleShell } from '../../components/ui/ModuleShell';
 import { PracticeBanner } from '../../components/ui/PracticeBanner';
 import { PrintReportButton } from '../../components/ui/PrintReportButton';
 import { ResultCard } from '../../components/ui/ResultCard';
+import { SelectField } from '../../components/ui/SelectField';
 import { SliderInput } from '../../components/ui/SliderInput';
+import { TextField } from '../../components/ui/TextField';
 import { WarningBanner } from '../../components/ui/WarningBanner';
 import {
   calculateRadiation,
@@ -31,10 +34,8 @@ import {
 import {
   INPUT_ERROR,
   INVALID,
-  inputClass,
   kelvinHint,
   numberFrom,
-  selectClass,
   stringFrom,
 } from '../../lib/moduleHelpers';
 import { getSurface, SURFACES } from '../../lib/surfaces';
@@ -210,35 +211,24 @@ export function RadiationModule({ loadedSimulation, onLoaded, onSave }: Radiatio
       ]}
     >
       <PracticeBanner name={practiceMeta.name} objective={practiceMeta.objective} />
-      <div className="grid gap-5 xl:grid-cols-[minmax(320px,420px)_1fr]">
-        <Card title="Variables de entrada" subtitle={practice}>
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(18rem,24rem)_minmax(0,1fr)]">
+        <Card title="Variables de entrada" subtitle={practice} className="order-2 lg:order-1">
           <div className="space-y-4">
-            <label className="block">
-              <span className="mb-2 block text-sm font-semibold text-slate-200">Nombre de la simulación</span>
-              <input
-                className={inputClass}
-                value={simulationName}
-                onChange={(event) => setSimulationName(event.target.value)}
-              />
-            </label>
+            <TextField label="Nombre de la simulación" value={simulationName} onChange={setSimulationName} />
 
-            <label className="block">
-              <span className="mb-2 block text-sm font-semibold text-slate-200">Superficie</span>
-              <select
-                className={selectClass}
-                value={surfaceId}
-                onChange={(event) => handleSurfaceChange(event.target.value)}
-              >
-                {SURFACES.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.name} — ε={item.epsilon}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <SelectField
+              label="Superficie"
+              value={surfaceId}
+              onValueChange={handleSurfaceChange}
+              options={SURFACES.map((item) => ({
+                value: item.id,
+                label: `${item.name} · emisividad ${formatNumber(item.epsilon, 3)}`,
+              }))}
+            />
 
             <SliderInput
-              label="Emisividad (ε)"
+              label="Emisividad"
+              tooltip="Fracción de energía que emite la superficie respecto a un cuerpo negro, entre 0 y 1."
               value={epsilon}
               min={0}
               max={1}
@@ -281,15 +271,10 @@ export function RadiationModule({ loadedSimulation, onLoaded, onSave }: Radiatio
             />
 
             <div className="flex flex-wrap gap-2 pt-2">
-              <button
-                type="button"
-                onClick={saveActiveSimulation}
-                disabled={errors.length > 0}
-                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-fuchsia-300/40 bg-fuchsia-500/18 px-3 py-2 text-sm font-semibold text-fuchsia-100 transition hover:bg-fuchsia-500/25 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45"
-              >
+              <Button type="button" data-variant="solid" onClick={saveActiveSimulation} disabled={errors.length > 0}>
                 <Save size={16} aria-hidden="true" />
                 Guardar
-              </button>
+              </Button>
               <ExportButton filename="thermalab-radiacion.json" data={exportData} />
               <CsvExportButton
                 filename="thermalab-radiacion.csv"
@@ -309,7 +294,7 @@ export function RadiationModule({ loadedSimulation, onLoaded, onSave }: Radiatio
           </div>
         </Card>
 
-        <div className="space-y-5 xl:sticky xl:top-24 xl:self-start">
+        <div className="order-1 space-y-5 lg:sticky lg:top-24 lg:order-2 lg:self-start">
           <WarningBanner message={gradientWarning} />
           <ThermalDiagram
             type="radiation"

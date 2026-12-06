@@ -7,13 +7,13 @@ interface InsightCardProps {
 
 export function InsightCard({ title, value, unit, note }: InsightCardProps) {
   return (
-    <article className="rounded-xl border border-[color:var(--thermal-border)] bg-slate-950/40 p-4">
-      <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{title}</p>
-      <p className="font-mono-num mt-2 text-xl font-bold text-slate-50">
+    <article className="rounded-xl border border-border bg-muted/40 p-4">
+      <p className="text-sm font-medium text-muted-foreground">{title}</p>
+      <p className="font-mono-num mt-2 text-xl font-semibold">
         {value}
-        {unit ? <span className="ml-1.5 text-sm font-semibold text-slate-300">{unit}</span> : null}
+        {unit ? <span className="ml-1.5 text-sm font-medium text-muted-foreground">{unit}</span> : null}
       </p>
-      <p className="mt-2 text-sm leading-relaxed text-slate-300">{note}</p>
+      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{note}</p>
     </article>
   );
 }

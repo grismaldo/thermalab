@@ -10,14 +10,15 @@ Incluye radio crítico de aislamiento, coeficiente global U, números de Biot y 
 
 ## Demostración en vivo
 
-URL de Vercel: pendiente de publicar (tras merge a `main`).
+URL canónica: https://thermalab.grismaldo.com/
 
 ## Tecnologías
 
 - React 18.3.1
 - Vite 8.0.16
 - TypeScript 5.6.3
-- Tailwind CSS 3.4.17
+- Tailwind CSS 4
+- shadcn/ui con la base UI SDK de Vercel (`@ui-sdk/react`)
 - lucide-react 0.468.0
 - recharts 2.15.0
 - framer-motion 11.15.0

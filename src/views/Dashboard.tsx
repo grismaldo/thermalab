@@ -1,4 +1,6 @@
 import { ArrowRight, Flame, Play, ThermometerSun, Waves } from 'lucide-react';
+import { Button } from '@ui-sdk/react/button';
+import { Separator } from '@ui-sdk/react/separator';
 import { HeroVisual } from '../components/charts/HeroVisual';
 import { Badge } from '../components/ui/Badge';
 import type { Mechanism, ViewId } from '../types';
@@ -26,14 +28,14 @@ const cards = [
     title: 'Convección',
     icon: Waves,
     tone: 'cold' as const,
-    copy: 'Placa o cilindro, caudal, Re/Nu/Pr, Biot y natural vs forzada.',
+    copy: 'Placa o cilindro, caudal, Reynolds, Nusselt, Prandtl, Biot y natural frente a forzada.',
   },
   {
     id: 'radiation' as const,
     title: 'Radiación',
     icon: ThermometerSun,
     tone: 'rad' as const,
-    copy: 'Cuerpo negro, Wien, superficies grises y balance emitido–absorbido–neto.',
+    copy: 'Cuerpo negro, Wien, superficies grises y balance emitido, absorbido y neto.',
   },
 ];
 
@@ -45,57 +47,57 @@ const steps = [
 
 export function Dashboard({ onNavigate, stats }: DashboardProps) {
   return (
-    <div className="space-y-10">
+    <div className="space-y-12">
       <section className="grid items-center gap-8 lg:grid-cols-[1.05fr_0.95fr]">
         <div>
           <Badge tone="neutral">Laboratorio virtual · UTM</Badge>
-          <h2 className="mt-4 max-w-xl text-4xl font-black tracking-tight text-slate-50 md:text-6xl">
-            ThermaLab
-          </h2>
-          <p className="mt-3 max-w-xl text-lg font-semibold text-cyan-100 md:text-xl">
+          <h2 className="mt-4 max-w-xl text-4xl font-semibold tracking-tight md:text-6xl">ThermaLab</h2>
+          <p className="mt-3 max-w-xl text-lg font-medium text-thermal-warm md:text-xl">
             Ves el calor. No una hoja de cálculo.
           </p>
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-300 md:text-base">
+          <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground md:text-base">
             Conducción, convección y radiación con física verificable — Fourier, Newton y Stefan-Boltzmann —
             listas para demostrar en clase.
           </p>
           <div className="mt-6">
-            <button
+            <Button
               type="button"
+              data-variant="solid"
               onClick={() => onNavigate(stats.lastModule ?? 'conduction')}
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-cyan-400 px-6 py-3 text-sm font-extrabold text-slate-950 transition hover:bg-cyan-300 active:scale-[0.98]"
             >
               <Play size={18} aria-hidden="true" />
               {stats.total > 0 ? 'Continuar práctica' : 'Empezar por conducción'}
-            </button>
+            </Button>
           </div>
         </div>
-        <HeroVisual />
+        <div className="stage p-4 md:p-6">
+          <HeroVisual />
+        </div>
       </section>
 
-      <section className="grid gap-4 lg:grid-cols-3">
+      <section className="grid gap-4 lg:grid-cols-3" aria-label="Módulos del laboratorio">
         {cards.map((card) => {
           const Icon = card.icon;
           return (
-            <button
+            <Button
               key={card.id}
               type="button"
               onClick={() => onNavigate(card.id)}
-              className="group lab-panel rounded-xl p-5 text-left transition hover:-translate-y-0.5 hover:border-cyan-300/35 active:scale-[0.99]"
+              className="card-link transition duration-200 hover:-translate-y-0.5"
             >
               <div className="flex items-center justify-between gap-3">
-                <div className="grid size-11 place-items-center rounded-xl border border-slate-700/80 bg-slate-900 transition group-hover:border-cyan-300/30">
-                  <Icon size={22} aria-hidden="true" />
+                <div className="grid size-11 place-items-center rounded-xl border border-border bg-muted">
+                  <Icon size={20} aria-hidden="true" />
                 </div>
                 <Badge tone={card.tone}>{card.title}</Badge>
               </div>
-              <h3 className="mt-5 text-xl font-extrabold text-slate-50">{card.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-300">{card.copy}</p>
-              <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-cyan-300 opacity-0 transition group-hover:opacity-100">
+              <h3 className="mt-5 text-xl font-semibold">{card.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{card.copy}</p>
+              <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary">
                 Abrir módulo
                 <ArrowRight size={14} aria-hidden="true" />
               </span>
-            </button>
+            </Button>
           );
         })}
       </section>
@@ -103,25 +105,27 @@ export function Dashboard({ onNavigate, stats }: DashboardProps) {
       <ol className="grid gap-6 sm:grid-cols-3">
         {steps.map((step) => (
           <li key={step.n}>
-            <p className="font-mono-num text-xs font-bold tracking-widest text-cyan-300">{step.n}</p>
-            <h3 className="mt-2 text-base font-extrabold text-slate-50">{step.title}</h3>
-            <p className="mt-1.5 text-sm leading-relaxed text-slate-300">{step.copy}</p>
+            <p className="font-mono-num text-xs font-semibold tracking-widest text-primary">{step.n}</p>
+            <h3 className="mt-2 text-base font-semibold">{step.title}</h3>
+            <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{step.copy}</p>
           </li>
         ))}
       </ol>
 
-      <dl className="flex flex-wrap gap-x-8 gap-y-3 border-t border-slate-800/80 pt-5 text-sm">
+      <Separator />
+
+      <dl className="grid grid-cols-3 gap-4 text-sm">
         <div>
-          <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">Simulaciones</dt>
-          <dd className="font-mono-num mt-1 text-xl font-bold text-slate-50">{stats.total}</dd>
+          <dt className="text-muted-foreground">Simulaciones</dt>
+          <dd className="font-mono-num mt-1 text-2xl font-semibold">{stats.total}</dd>
         </div>
         <div>
-          <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">Prácticas distintas</dt>
-          <dd className="font-mono-num mt-1 text-xl font-bold text-slate-50">{stats.completedPractices}</dd>
+          <dt className="text-muted-foreground">Prácticas distintas</dt>
+          <dd className="font-mono-num mt-1 text-2xl font-semibold">{stats.completedPractices}</dd>
         </div>
         <div>
-          <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">Módulos usados</dt>
-          <dd className="font-mono-num mt-1 text-xl font-bold text-slate-50">{stats.activeModules}/3</dd>
+          <dt className="text-muted-foreground">Módulos usados</dt>
+          <dd className="font-mono-num mt-1 text-2xl font-semibold">{stats.activeModules}/3</dd>
         </div>
       </dl>
     </div>

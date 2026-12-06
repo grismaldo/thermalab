@@ -1,19 +1,59 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ThermaLab | Laboratorio virtual</title>
     <meta
       name="description"
       content="ThermaLab: laboratorio virtual para estudiar conducción, convección y radiación de forma interactiva."
     />
-    <meta name="theme-color" content="#0a0f1e" />
+    <link rel="canonical" href="https://thermalab.grismaldo.com/" />
+    <meta name="theme-color" content="#1c1916" />
+    <meta name="application-name" content="ThermaLab" />
+    <link rel="icon" href="/icon.png" type="image/png" sizes="512x512" />
+    <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-icon.png" sizes="180x180" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_EC" />
+    <meta property="og:site_name" content="ThermaLab" />
+    <meta property="og:url" content="https://thermalab.grismaldo.com/" />
     <meta property="og:title" content="ThermaLab | Laboratorio virtual" />
     <meta
       property="og:description"
-      content="Conducción, convección y radiación con física verificable, diagramas animados y prácticas de laboratorio."
+      content="Conducción, convección y radiación con física verificable, diagramas y prácticas de laboratorio."
     />
-    <title>ThermaLab | Laboratorio virtual</title>
+    <meta property="og:image" content="https://thermalab.grismaldo.com/og.png" />
+    <meta property="og:image:secure_url" content="https://thermalab.grismaldo.com/og.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="ThermaLab, laboratorio virtual de transferencia de calor: conducción, convección y radiación."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="ThermaLab | Laboratorio virtual" />
+    <meta
+      name="twitter:description"
+      content="Conducción, convección y radiación con física verificable, diagramas y prácticas de laboratorio."
+    />
+    <meta name="twitter:image" content="https://thermalab.grismaldo.com/og.png" />
+    <meta
+      name="twitter:image:alt"
+      content="ThermaLab, laboratorio virtual de transferencia de calor: conducción, convección y radiación."
+    />
+    <script>
+      try {
+        var stored = localStorage.getItem('thermalab:theme');
+        var theme = stored ? JSON.parse(stored) : 'dark';
+        if (theme === 'light') document.documentElement.classList.remove('dark');
+        else document.documentElement.classList.add('dark');
+      } catch (error) {
+        document.documentElement.classList.add('dark');
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Fan, Save, Wind } from 'lucide-react';
+import { Button } from '@ui-sdk/react/button';
 import { ComparisonBarChart } from '../../components/charts/ComparisonBarChart';
 import { TemperatureProfileChart } from '../../components/charts/TemperatureProfileChart';
 import { ThermalDiagram } from '../../components/charts/ThermalDiagram';
@@ -12,7 +13,10 @@ import { ModuleShell } from '../../components/ui/ModuleShell';
 import { PracticeBanner } from '../../components/ui/PracticeBanner';
 import { PrintReportButton } from '../../components/ui/PrintReportButton';
 import { ResultCard } from '../../components/ui/ResultCard';
+import { SelectField } from '../../components/ui/SelectField';
+import { Segmented } from '../../components/ui/Segmented';
 import { SliderInput } from '../../components/ui/SliderInput';
+import { TextField } from '../../components/ui/TextField';
 import { WarningBanner } from '../../components/ui/WarningBanner';
 import {
   calculateForcedConvection,
@@ -33,10 +37,8 @@ import { FLUIDS, getFluid } from '../../lib/fluids';
 import {
   INPUT_ERROR,
   INVALID,
-  inputClass,
   kelvinHint,
   numberFrom,
-  selectClass,
   stringFrom,
 } from '../../lib/moduleHelpers';
 import type { NewSimulation, SavedSimulation } from '../../types';
@@ -233,82 +235,45 @@ export function ConvectionModule({ loadedSimulation, onLoaded, onSave }: Convect
       ]}
     >
       <PracticeBanner name={practiceMeta.name} objective={practiceMeta.objective} />
-      <div className="grid gap-5 xl:grid-cols-[minmax(320px,420px)_1fr]">
-        <Card title="Variables de entrada" subtitle={practice}>
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(18rem,24rem)_minmax(0,1fr)]">
+        <Card title="Variables de entrada" subtitle={practice} className="order-2 lg:order-1">
           <div className="space-y-4">
-            <label className="block">
-              <span className="mb-2 block text-sm font-semibold text-slate-200">Nombre de la simulación</span>
-              <input
-                className={inputClass}
-                value={simulationName}
-                onChange={(event) => setSimulationName(event.target.value)}
-              />
-            </label>
+            <TextField label="Nombre de la simulación" value={simulationName} onChange={setSimulationName} />
 
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => setGeometry('plate')}
-                className={`min-h-10 rounded-lg px-3 text-sm font-bold transition ${
-                  geometry === 'plate'
-                    ? 'bg-cyan-400/20 text-cyan-100 ring-1 ring-cyan-300/50'
-                    : 'bg-slate-800/70 text-slate-300 hover:bg-slate-800'
-                }`}
-              >
-                Placa
-              </button>
-              <button
-                type="button"
-                onClick={() => setGeometry('cylinder')}
-                className={`min-h-10 rounded-lg px-3 text-sm font-bold transition ${
-                  geometry === 'cylinder'
-                    ? 'bg-cyan-400/20 text-cyan-100 ring-1 ring-cyan-300/50'
-                    : 'bg-slate-800/70 text-slate-300 hover:bg-slate-800'
-                }`}
-              >
-                Cilindro
-              </button>
-            </div>
+            <Segmented
+              label="Geometría"
+              value={geometry}
+              onValueChange={setGeometry}
+              options={[
+                { value: 'plate', label: 'Placa' },
+                { value: 'cylinder', label: 'Cilindro' },
+              ]}
+            />
 
-            <label className="block">
-              <span className="mb-2 block text-sm font-semibold text-slate-200">Fluido</span>
-              <select className={selectClass} value={fluidId} onChange={(event) => setFluidId(event.target.value)}>
-                {FLUIDS.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.name} — Pr={item.Pr}, k={item.k} W/m·K
-                  </option>
-                ))}
-              </select>
-            </label>
+            <SelectField
+              label="Fluido"
+              value={fluidId}
+              onValueChange={setFluidId}
+              options={FLUIDS.map((item) => ({
+                value: item.id,
+                label: `${item.name} · Prandtl ${formatNumber(item.Pr, 3)}`,
+              }))}
+            />
 
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => setFlowInputMode('velocity')}
-                className={`min-h-9 rounded-lg px-2 text-xs font-bold transition ${
-                  flowInputMode === 'velocity'
-                    ? 'bg-slate-700 text-slate-100 ring-1 ring-slate-500'
-                    : 'bg-slate-900 text-slate-400'
-                }`}
-              >
-                Velocidad
-              </button>
-              <button
-                type="button"
-                onClick={() => setFlowInputMode('flowRate')}
-                className={`min-h-9 rounded-lg px-2 text-xs font-bold transition ${
-                  flowInputMode === 'flowRate'
-                    ? 'bg-slate-700 text-slate-100 ring-1 ring-slate-500'
-                    : 'bg-slate-900 text-slate-400'
-                }`}
-              >
-                Caudal Qᵥ
-              </button>
-            </div>
+            <Segmented
+              label="Cómo indicar el flujo"
+              value={flowInputMode}
+              onValueChange={setFlowInputMode}
+              options={[
+                { value: 'velocity', label: 'Velocidad' },
+                { value: 'flowRate', label: 'Caudal' },
+              ]}
+            />
 
             {flowInputMode === 'velocity' ? (
               <SliderInput
                 label="Velocidad del fluido"
+                tooltip="Rapidez del fluido respecto a la superficie."
                 value={velocity}
                 min={0}
                 max={20}
@@ -320,6 +285,7 @@ export function ConvectionModule({ loadedSimulation, onLoaded, onSave }: Convect
             ) : (
               <SliderInput
                 label="Caudal volumétrico"
+                tooltip="Volumen de fluido que pasa cada segundo. La velocidad se calcula dividiendo el caudal entre el área."
                 value={flowRate}
                 min={0}
                 max={Math.max(area * 20, 0.1)}
@@ -330,7 +296,7 @@ export function ConvectionModule({ loadedSimulation, onLoaded, onSave }: Convect
               />
             )}
 
-            <p className="font-mono-num text-xs text-slate-400">
+            <p className="font-mono-num text-xs text-muted-foreground">
               {flowInputMode === 'velocity'
                 ? `Qᵥ = v · A = ${formatNumber(flowRate, 4)} m³/s`
                 : `v = Qᵥ / A = ${formatNumber(velocity, 3)} m/s`}
@@ -380,15 +346,10 @@ export function ConvectionModule({ loadedSimulation, onLoaded, onSave }: Convect
             />
 
             <div className="flex flex-wrap gap-2 pt-2">
-              <button
-                type="button"
-                onClick={saveActiveSimulation}
-                disabled={errors.length > 0}
-                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-cyan-300/40 bg-cyan-500/18 px-3 py-2 text-sm font-semibold text-cyan-100 transition hover:bg-cyan-500/25 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45"
-              >
+              <Button type="button" data-variant="solid" onClick={saveActiveSimulation} disabled={errors.length > 0}>
                 <Save size={16} aria-hidden="true" />
                 Guardar
-              </button>
+              </Button>
               <ExportButton filename="thermalab-conveccion.json" data={exportData} />
               <CsvExportButton
                 filename="thermalab-conveccion.csv"
@@ -408,7 +369,7 @@ export function ConvectionModule({ loadedSimulation, onLoaded, onSave }: Convect
           </div>
         </Card>
 
-        <div className="space-y-5 xl:sticky xl:top-24 xl:self-start">
+        <div className="order-1 space-y-5 lg:sticky lg:top-24 lg:order-2 lg:self-start">
           <WarningBanner message={gradientWarning} />
           <WarningBanner
             tone="info"

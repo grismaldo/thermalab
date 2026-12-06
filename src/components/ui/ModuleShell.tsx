@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { motion } from 'framer-motion';
+import { Button } from '@ui-sdk/react/button';
 import { Badge } from './Badge';
 
 interface PracticeAction {
@@ -18,47 +19,27 @@ interface ModuleShellProps {
   children: ReactNode;
 }
 
-const toneClass: Record<NonNullable<PracticeAction['tone']>, string> = {
-  warm: 'border-orange-300/40 bg-orange-400/12 text-orange-100 hover:bg-orange-400/20',
-  cold: 'border-cyan-300/40 bg-cyan-400/12 text-cyan-100 hover:bg-cyan-400/20',
-  rad: 'border-fuchsia-300/40 bg-fuchsia-400/12 text-fuchsia-100 hover:bg-fuchsia-400/20',
-};
-
-export function ModuleShell({
-  badge,
-  badgeTone,
-  title,
-  description,
-  practices,
-  children,
-}: ModuleShellProps) {
+export function ModuleShell({ badge, badgeTone, title, description, practices, children }: ModuleShellProps) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
+      initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -8 }}
-      transition={{ duration: 0.28, ease: 'easeOut' }}
+      exit={{ opacity: 0, y: -6 }}
+      transition={{ duration: 0.22, ease: 'easeOut' }}
       className="space-y-5"
     >
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
-        <div>
+        <div className="max-w-3xl">
           <Badge tone={badgeTone}>{badge}</Badge>
-          <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-slate-50 md:text-3xl">{title}</h2>
-          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-300">{description}</p>
+          <h2 className="mt-3 text-2xl font-semibold tracking-tight md:text-3xl">{title}</h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground md:text-base">{description}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           {practices.map((practice) => (
-            <button
-              key={practice.label}
-              type="button"
-              onClick={practice.onClick}
-              className={`inline-flex min-h-10 items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold transition active:scale-[0.98] ${
-                toneClass[practice.tone ?? 'cold']
-              }`}
-            >
+            <Button key={practice.label} type="button" onClick={practice.onClick}>
               {practice.icon}
               {practice.label}
-            </button>
+            </Button>
           ))}
         </div>
       </div>

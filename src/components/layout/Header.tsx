@@ -1,65 +1,74 @@
-import { CircleHelp, Flame } from 'lucide-react';
+import { CircleHelp } from 'lucide-react';
+import { Button } from '@ui-sdk/react/button';
+import { Switch, SwitchThumb } from '@ui-sdk/react/switch';
 import type { ViewId } from '../../types';
 import { NAV_ITEMS } from './navigation';
 
 interface HeaderProps {
   activeView: ViewId;
+  dark: boolean;
   onNavigate: (view: ViewId) => void;
   onOpenHelp: () => void;
+  onToggleTheme: (dark: boolean) => void;
 }
 
-export function Header({ activeView, onNavigate, onOpenHelp }: HeaderProps) {
+export function Header({ activeView, dark, onNavigate, onOpenHelp, onToggleTheme }: HeaderProps) {
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md">
+    <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur-md">
       <div className="thermal-strip h-1 w-full" />
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 md:px-6">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 md:px-6">
         <div className="flex min-w-0 items-center gap-3">
-          <div className="grid size-11 shrink-0 place-items-center rounded-xl border border-orange-300/45 bg-orange-500/16 text-orange-300">
-            <Flame size={25} fill="currentColor" strokeWidth={1.8} aria-hidden="true" />
-          </div>
+          <img
+            src="/icon.png"
+            alt=""
+            width={40}
+            height={40}
+            className="size-10 shrink-0 rounded-lg"
+          />
           <div className="min-w-0">
-            <h1 className="truncate text-xl font-black text-slate-50 md:text-2xl">ThermaLab</h1>
-            <p className="mt-0.5 truncate text-xs font-medium text-slate-300">
+            <h1 className="truncate text-lg font-semibold tracking-tight md:text-xl">ThermaLab</h1>
+            <p className="hidden truncate text-xs text-muted-foreground sm:block">
               Laboratorio virtual de transferencia de calor
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-1">
-          <nav className="hidden shrink-0 items-center gap-1 md:flex" aria-label="Navegación principal">
+          <nav className="hidden items-center gap-1 md:flex" aria-label="Navegación principal">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const active = activeView === item.id;
               return (
-                <button
+                <Button
                   key={item.id}
                   type="button"
                   onClick={() => onNavigate(item.id)}
-                  title={`${item.label} (${item.shortcut})`}
-                  aria-label={item.label}
                   aria-current={active ? 'page' : undefined}
-                  className={`inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-3 text-sm font-bold transition active:scale-[0.97] ${
-                    active
-                      ? 'bg-cyan-400/18 text-cyan-100 ring-1 ring-cyan-300/45'
-                      : 'text-slate-300 hover:bg-slate-800/80 hover:text-slate-50'
-                  }`}
+                  className="nav-tab min-h-10 w-auto flex-row px-3"
                 >
-                  <Icon size={17} strokeWidth={active ? 2.6 : 2.2} aria-hidden="true" />
-                  <span>{item.shortLabel}</span>
-                </button>
+                  <Icon size={16} aria-hidden="true" />
+                  <span className="hidden xl:inline">{item.label}</span>
+                  <span className="xl:hidden">{item.shortLabel}</span>
+                </Button>
               );
             })}
           </nav>
-          <button
-            type="button"
-            onClick={onOpenHelp}
-            className="inline-flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm font-bold text-slate-300 transition hover:bg-slate-800/80 hover:text-slate-50"
-            aria-label="Abrir guía de laboratorio"
-            title="Guía (?)"
-          >
+          <div className="ml-1 flex items-center gap-2 rounded-lg border border-border px-2 py-1">
+            <span className="sr-only" id="theme-label">
+              Modo oscuro
+            </span>
+            <Switch
+              checked={dark}
+              onCheckedChange={onToggleTheme}
+              aria-labelledby="theme-label"
+            >
+              <SwitchThumb />
+            </Switch>
+          </div>
+          <Button type="button" onClick={onOpenHelp} aria-label="Abrir guía de laboratorio">
             <CircleHelp size={18} aria-hidden="true" />
             <span className="hidden sm:inline">Guía</span>
-          </button>
+          </Button>
         </div>
       </div>
     </header>

@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Box, Circle, Cylinder, Layers, Save } from 'lucide-react';
+import { Box, Circle, Cylinder, Layers } from 'lucide-react';
 import { ComparisonBarChart } from '../../components/charts/ComparisonBarChart';
 import { TemperatureProfileChart } from '../../components/charts/TemperatureProfileChart';
 import { ThermalDiagram } from '../../components/charts/ThermalDiagram';
+import { Save } from 'lucide-react';
+import { Button } from '@ui-sdk/react/button';
+import { Tabs, TabsIndicator, TabsList, TabsPanel, TabsTab } from '@ui-sdk/react/tabs';
 import { Card } from '../../components/ui/Card';
 import { CsvExportButton } from '../../components/ui/CsvExportButton';
 import { ExportButton } from '../../components/ui/ExportButton';
@@ -12,7 +15,9 @@ import { ModuleShell } from '../../components/ui/ModuleShell';
 import { PracticeBanner } from '../../components/ui/PracticeBanner';
 import { PrintReportButton } from '../../components/ui/PrintReportButton';
 import { ResultCard } from '../../components/ui/ResultCard';
+import { SelectField } from '../../components/ui/SelectField';
 import { SliderInput } from '../../components/ui/SliderInput';
+import { TextField } from '../../components/ui/TextField';
 import { WarningBanner } from '../../components/ui/WarningBanner';
 import {
   calculateCylinderConduction,
@@ -35,10 +40,8 @@ import { getMaterial, MATERIALS } from '../../lib/materials';
 import {
   INPUT_ERROR,
   INVALID,
-  inputClass,
   kelvinHint,
   numberFrom,
-  selectClass,
   stringFrom,
 } from '../../lib/moduleHelpers';
 import type { NewSimulation, SavedSimulation } from '../../types';
@@ -369,51 +372,49 @@ export function ConductionModule({ loadedSimulation, onLoaded, onSave }: Conduct
       ]}
     >
       <PracticeBanner name={practiceMeta.name} objective={practiceMeta.objective} />
-      <div className="grid gap-5 xl:grid-cols-[minmax(320px,420px)_1fr]">
-        <Card title="Variables de entrada" subtitle={practice}>
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(18rem,24rem)_minmax(0,1fr)]">
+        <Card title="Variables de entrada" subtitle={practice} className="order-2 lg:order-1">
           <div className="space-y-4">
-            <label className="block">
-              <span className="mb-2 block text-sm font-semibold text-slate-200">Nombre de la simulación</span>
-              <input
-                className={inputClass}
-                value={simulationName}
-                onChange={(event) => setSimulationName(event.target.value)}
-              />
-            </label>
+            <TextField label="Nombre de la simulación" value={simulationName} onChange={setSimulationName} />
 
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {modeButtons.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setMode(item.id)}
-                  className={`min-h-10 rounded-lg px-2 text-xs font-bold transition sm:text-sm ${
-                    mode === item.id
-                      ? 'bg-orange-400/20 text-orange-100 ring-1 ring-orange-300/50'
-                      : 'bg-slate-800/70 text-slate-300 hover:bg-slate-800'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
+            <Tabs
+              value={mode}
+              onValueChange={(value) => {
+                if (value === 'flat' || value === 'multilayer' || value === 'cylinder' || value === 'sphere') {
+                  setMode(value);
+                }
+              }}
+            >
+              <TabsList aria-label="Geometría">
+                <TabsIndicator />
+                {modeButtons.map((item) => (
+                  <TabsTab key={item.id} value={item.id}>
+                    {item.label}
+                  </TabsTab>
+                ))}
+              </TabsList>
+              <TabsPanel value="flat">Pared de un solo material y espesor uniforme.</TabsPanel>
+              <TabsPanel value="multilayer">Capas en serie. Cada una suma su resistencia.</TabsPanel>
+              <TabsPanel value="cylinder">Tubo hueco. Incluye el radio crítico de aislamiento.</TabsPanel>
+              <TabsPanel value="sphere">Casquete entre el radio interior y el exterior.</TabsPanel>
+            </Tabs>
 
             {(mode === 'flat' || mode === 'cylinder' || mode === 'sphere') && (
-              <label className="block">
-                <span className="mb-2 block text-sm font-semibold text-slate-200">Material</span>
-                <select className={selectClass} value={materialId} onChange={(event) => setMaterialId(event.target.value)}>
-                  {MATERIALS.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.name} — k={item.k} W/m·K
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <SelectField
+                label="Material"
+                value={materialId}
+                onValueChange={setMaterialId}
+                options={MATERIALS.map((item) => ({
+                  value: item.id,
+                  label: `${item.name} · ${formatNumber(item.k, 3)} W/m·K`,
+                }))}
+              />
             )}
 
             {mode === 'flat' && (
               <SliderInput
-                label="Espesor (L)"
+                label="Espesor"
+                tooltip="Distancia que el calor recorre a través de la pared."
                 value={length}
                 min={0.005}
                 max={1}
@@ -430,7 +431,8 @@ export function ConductionModule({ loadedSimulation, onLoaded, onSave }: Conduct
                 {layers.map((layer, index) => (
                   <SliderInput
                     key={layer.name}
-                    label={`${layer.name} (k=${layer.k} W/m·K)`}
+                    label={`${layer.name} · ${formatNumber(layer.k, 3)} W/m·K`}
+                    tooltip="Espesor de esta capa. Las capas en serie suman su resistencia."
                     value={layer.L}
                     min={0.005}
                     max={0.3}
@@ -446,7 +448,8 @@ export function ConductionModule({ loadedSimulation, onLoaded, onSave }: Conduct
             {(mode === 'cylinder' || mode === 'sphere') && (
               <>
                 <SliderInput
-                  label="Radio interior (rᵢ)"
+                  label="Radio interior"
+                  tooltip="Radio de la cara interna del cilindro o de la esfera."
                   value={innerRadius}
                   min={0.005}
                   max={0.5}
@@ -456,7 +459,8 @@ export function ConductionModule({ loadedSimulation, onLoaded, onSave }: Conduct
                   error={validatePositive('Radio interior', innerRadius) ?? validateRadii(innerRadius, outerRadius)}
                 />
                 <SliderInput
-                  label="Radio exterior (rₒ)"
+                  label="Radio exterior"
+                  tooltip="Radio de la cara externa. Tiene que ser mayor que el interior."
                   value={outerRadius}
                   min={0.01}
                   max={0.8}
@@ -471,7 +475,8 @@ export function ConductionModule({ loadedSimulation, onLoaded, onSave }: Conduct
             {mode === 'cylinder' && (
               <>
                 <SliderInput
-                  label="Longitud axial (L)"
+                  label="Longitud axial"
+                  tooltip="Largo del tubo a lo largo de su eje."
                   value={axialLength}
                   min={0.1}
                   max={10}
@@ -510,7 +515,8 @@ export function ConductionModule({ loadedSimulation, onLoaded, onSave }: Conduct
 
             {(mode === 'flat' || mode === 'multilayer') && (
               <SliderInput
-                label="Área (A)"
+                label="Área"
+                tooltip="Superficie perpendicular al flujo de calor."
                 value={area}
                 min={0.01}
                 max={30}
@@ -545,15 +551,10 @@ export function ConductionModule({ loadedSimulation, onLoaded, onSave }: Conduct
             />
 
             <div className="flex flex-wrap gap-2 pt-2">
-              <button
-                type="button"
-                onClick={saveActiveSimulation}
-                disabled={errors.length > 0}
-                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-orange-300/40 bg-orange-500/18 px-3 py-2 text-sm font-semibold text-orange-100 transition hover:bg-orange-500/25 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45"
-              >
+              <Button type="button" data-variant="solid" onClick={saveActiveSimulation} disabled={errors.length > 0}>
                 <Save size={16} aria-hidden="true" />
                 Guardar
-              </button>
+              </Button>
               <ExportButton filename="thermalab-conduccion.json" data={exportData} />
               <CsvExportButton
                 filename="thermalab-conduccion.csv"
@@ -573,7 +574,7 @@ export function ConductionModule({ loadedSimulation, onLoaded, onSave }: Conduct
           </div>
         </Card>
 
-        <div className="space-y-5 xl:sticky xl:top-24 xl:self-start">
+        <div className="order-1 space-y-5 lg:sticky lg:top-24 lg:order-2 lg:self-start">
           <WarningBanner message={gradientWarning} />
           <ThermalDiagram
             type="conduction"

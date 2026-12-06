@@ -6,10 +6,10 @@ interface BadgeProps {
 }
 
 const tones: Record<NonNullable<BadgeProps['tone']>, string> = {
-  cold: 'border-cyan-300/40 bg-cyan-400/12 text-cyan-100',
-  warm: 'border-orange-300/40 bg-orange-400/12 text-orange-100',
-  rad: 'border-fuchsia-300/40 bg-fuchsia-400/12 text-fuchsia-100',
-  neutral: 'border-slate-400/30 bg-slate-700/35 text-slate-100',
+  cold: 'border-thermal-cold/40 bg-thermal-cold/12 text-thermal-cold',
+  warm: 'border-thermal-warm/40 bg-thermal-warm/12 text-thermal-warm',
+  rad: 'border-thermal-rad/40 bg-thermal-rad/12 text-thermal-rad',
+  neutral: 'border-border bg-muted text-foreground',
 };
 
 export function Badge({ children, tone = 'neutral' }: BadgeProps) {

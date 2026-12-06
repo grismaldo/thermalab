@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react';
 import { formatNumber } from '../../lib/calculations';
 import type { ConductionGeometry } from '../../lib/calculations';
 
@@ -102,15 +103,16 @@ export function ThermalDiagram({ type, conduction, convection, radiation }: Ther
   const outerR = clamp(ro * radialScale, innerR + 18, 95);
 
   return (
-    <div className="lab-panel rounded-xl p-4">
+    <div className="lab-surface p-4">
       <div className="mb-3 flex items-center justify-between gap-3">
-        <p className="text-sm font-bold text-slate-100">{label}</p>
+        <p className="text-sm font-semibold">{label}</p>
         {type === 'conduction' && geometry !== 'flat' && (
-          <span className="font-mono-num text-xs font-semibold text-slate-400">
+          <span className="font-mono-num text-xs font-semibold text-muted-foreground">
             ri={formatNumber(ri, 3)} · ro={formatNumber(ro, 3)} m
           </span>
         )}
       </div>
+      <div className="stage px-2 py-1">
       <svg viewBox="0 0 640 240" role="img" aria-label={label} className="h-56 w-full">
         <defs>
           <linearGradient id={`thermal-${type}`} x1="0%" x2="100%" y1="0%" y2="0%">
@@ -134,7 +136,7 @@ export function ThermalDiagram({ type, conduction, convection, radiation }: Ther
         {type === 'conduction' && geometry === 'flat' && (
           <>
             {conductionLayers ? (
-              conductionLayers.reduce<JSX.Element[]>((elements, layer, index) => {
+              conductionLayers.reduce<ReactElement[]>((elements, layer, index) => {
                 const previousLength = conductionLayers.slice(0, index).reduce((total, item) => total + item.L, 0);
                 const x = wallX + (previousLength / totalLayerLength) * wallWidth;
                 const width = Math.max((layer.L / totalLayerLength) * wallWidth, 20);
@@ -347,6 +349,7 @@ export function ThermalDiagram({ type, conduction, convection, radiation }: Ther
           </>
         )}
       </svg>
+      </div>
     </div>
   );
 }

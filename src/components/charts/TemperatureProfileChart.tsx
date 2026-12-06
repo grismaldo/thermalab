@@ -1,13 +1,6 @@
-import {
-  CartesianGrid,
-  Line,
-  LineChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
+import { CartesianGrid, Line, LineChart, XAxis, YAxis } from 'recharts';
 import type { ChartPoint } from '../../types';
+import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '../ui/chart';
 
 interface Series {
   dataKey: string;
@@ -32,48 +25,42 @@ export function TemperatureProfileChart({
 }: TemperatureProfileChartProps) {
   if (!data.length) {
     return (
-      <div className="grid h-72 w-full place-items-center rounded-xl border border-dashed border-slate-700/70 bg-slate-950/40 px-6 text-center">
-        <p className="max-w-sm text-sm leading-relaxed text-slate-400">{emptyMessage}</p>
+      <div className="grid h-72 w-full place-items-center rounded-xl border border-dashed border-border px-6 text-center">
+        <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">{emptyMessage}</p>
       </div>
     );
   }
 
+  const config = series.reduce<ChartConfig>((current, item) => {
+    current[item.dataKey] = { label: item.name, color: item.color };
+    return current;
+  }, {});
+
   return (
-    <div className="h-72 w-full">
-      <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={data} margin={{ top: 12, right: 16, left: 0, bottom: 12 }}>
-          <CartesianGrid stroke="rgba(148, 163, 184, 0.24)" strokeDasharray="4 4" />
-          <XAxis
-            dataKey="label"
-            tick={{ fill: '#94a3b8', fontSize: 12 }}
-            label={{ value: xLabel, position: 'insideBottom', fill: '#94a3b8', dy: 12 }}
-          />
-          <YAxis
-            tick={{ fill: '#94a3b8', fontSize: 12 }}
-            label={{ value: yLabel, angle: -90, position: 'insideLeft', fill: '#94a3b8', dy: 36 }}
-          />
-          <Tooltip
-            contentStyle={{
-              background: '#0f172a',
-              border: '1px solid rgba(148, 163, 184, 0.35)',
-              borderRadius: 8,
-              color: '#f1f5f9',
-            }}
-          />
+    <figure className="space-y-2">
+      <ChartContainer config={config} className="h-72">
+        <LineChart data={data} margin={{ top: 12, right: 12, left: 0, bottom: 4 }} accessibilityLayer>
+          <CartesianGrid vertical={false} strokeDasharray="3 3" />
+          <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} minTickGap={16} />
+          <YAxis tickLine={false} axisLine={false} width={52} />
+          <ChartTooltip content={<ChartTooltipContent />} />
           {series.map((item) => (
             <Line
               key={item.dataKey}
               type="monotone"
               dataKey={item.dataKey}
               name={item.name}
-              stroke={item.color}
-              strokeWidth={3}
+              stroke={`var(--color-${item.dataKey})`}
+              strokeWidth={2.5}
               dot={false}
-              activeDot={{ r: 5 }}
+              activeDot={{ r: 4 }}
             />
           ))}
         </LineChart>
-      </ResponsiveContainer>
-    </div>
+      </ChartContainer>
+      <figcaption className="text-xs text-muted-foreground">
+        {xLabel} · {yLabel}
+      </figcaption>
+    </figure>
   );
 }

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { CheckCircle2 } from 'lucide-react';
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
+import { createAgent, registerTools } from '@ui-sdk/react/agent';
+import { Toast, ToastDescription, ToastRegion, ToastTitle, createToaster } from '@ui-sdk/react/toast';
 import { Header } from './components/layout/Header';
 import { BottomTabBar } from './components/layout/BottomTabBar';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
@@ -25,7 +26,7 @@ const developers = 'Grismaldo Bope';
 
 function ModuleFallback() {
   return (
-    <div className="lab-panel grid min-h-64 place-items-center rounded-xl text-sm text-slate-300">
+    <div className="lab-surface grid min-h-64 place-items-center text-sm text-muted-foreground" role="status">
       Cargando módulo…
     </div>
   );
@@ -33,9 +34,10 @@ function ModuleFallback() {
 
 export default function App() {
   const [activeView, setActiveView] = useLocalStorage<ViewId>('thermalab:view', 'dashboard');
+  const [theme, setTheme] = useLocalStorage<'dark' | 'light'>('thermalab:theme', 'dark');
   const [loadedSimulation, setLoadedSimulation] = useState<SavedSimulation | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [toaster] = useState(() => createToaster());
   const {
     simulations,
     stats,
@@ -46,11 +48,29 @@ export default function App() {
     importSimulations,
   } = useSimulationHistory();
 
+  const notify = useCallback(
+    (message: string) => {
+      toaster(message);
+    },
+    [toaster],
+  );
+
   useEffect(() => {
-    if (!notice) return;
-    const timer = window.setTimeout(() => setNotice(null), 2600);
-    return () => window.clearTimeout(timer);
-  }, [notice]);
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+    const meta = document.querySelector('meta[name="theme-color"]');
+    meta?.setAttribute('content', theme === 'dark' ? '#1c1916' : '#f6f3ee');
+  }, [theme]);
+
+  useEffect(() => {
+    const agent = createAgent({
+      allow: (step) => (step.confirm ? window.confirm(step.confirm) : true),
+    });
+    try {
+      return registerTools(agent, { allow: () => true });
+    } catch {
+      return undefined;
+    }
+  }, []);
 
   const handleLoaded = useCallback(() => {
     setLoadedSimulation(null);
@@ -59,23 +79,26 @@ export default function App() {
   const handleSave = useCallback(
     (simulation: NewSimulation) => {
       const saved = saveSimulation(simulation);
-      setNotice(`Guardado: ${saved.name}`);
+      notify(`Guardado: ${saved.name}`);
     },
-    [saveSimulation],
+    [notify, saveSimulation],
   );
 
-  const handleLoad = useCallback((simulation: SavedSimulation) => {
-    setLoadedSimulation(simulation);
-    setActiveView(simulation.module);
-    setNotice(`Cargado: ${simulation.name}`);
-  }, [setActiveView]);
+  const handleLoad = useCallback(
+    (simulation: SavedSimulation) => {
+      setLoadedSimulation(simulation);
+      setActiveView(simulation.module);
+      notify(`Cargado: ${simulation.name}`);
+    },
+    [notify, setActiveView],
+  );
 
   const handleDuplicate = useCallback(
     (id: string) => {
       const copy = duplicateSimulation(id);
-      if (copy) setNotice(`Duplicado: ${copy.name}`);
+      if (copy) notify(`Duplicado: ${copy.name}`);
     },
-    [duplicateSimulation],
+    [duplicateSimulation, notify],
   );
 
   useKeyboardShortcuts({
@@ -115,7 +138,7 @@ export default function App() {
           onDuplicate={handleDuplicate}
           onNameChange={updateSimulationName}
           onImport={importSimulations}
-          onNotice={setNotice}
+          onNotice={notify}
         />
       );
     }
@@ -129,6 +152,7 @@ export default function App() {
     handleSave,
     importSimulations,
     loadedSimulation,
+    notify,
     simulations,
     stats,
     updateSimulationName,
@@ -136,41 +160,47 @@ export default function App() {
   ]);
 
   return (
-    <div className="min-h-screen">
-      <a href="#contenido" className="skip-link no-print">
-        Saltar al contenido
-      </a>
-      <Header activeView={activeView} onNavigate={setActiveView} onOpenHelp={() => setHelpOpen(true)} />
-      {notice && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="no-print animate-fade-in-up fixed right-4 top-24 z-40 flex items-center gap-2 rounded-xl border border-emerald-300/40 bg-emerald-500/15 px-4 py-3 text-sm font-semibold text-emerald-100 backdrop-blur-sm"
-        >
-          <CheckCircle2 size={16} aria-hidden="true" />
-          {notice}
-        </div>
-      )}
-      <main id="contenido" className="mx-auto max-w-7xl px-4 pb-28 pt-5 md:px-6 md:pb-5">
-        <AnimatePresence mode="wait">
-          <motion.section
-            key={activeView}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.22, ease: 'easeOut' }}
-            className="min-w-0"
-          >
-            {content}
-          </motion.section>
-        </AnimatePresence>
-      </main>
-      <div id="thermalab-print-report" className="print-report" aria-hidden="true" />
-      <BottomTabBar activeView={activeView} onNavigate={setActiveView} />
-      <footer className="no-print mx-auto max-w-7xl px-4 pb-6 text-xs text-slate-400 md:px-6">
-        <span>ThermaLab — Transferencia de calor · {developers}</span>
-      </footer>
-      <HelpPanel open={helpOpen} onClose={() => setHelpOpen(false)} />
-    </div>
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen">
+        <a href="#contenido" className="skip-link no-print">
+          Saltar al contenido
+        </a>
+        <Header
+          activeView={activeView}
+          dark={theme === 'dark'}
+          onNavigate={setActiveView}
+          onOpenHelp={() => setHelpOpen(true)}
+          onToggleTheme={(dark) => setTheme(dark ? 'dark' : 'light')}
+        />
+        <ToastRegion toaster={toaster} aria-label="Avisos">
+          {() => (
+            <Toast>
+              <ToastTitle />
+              <ToastDescription />
+            </Toast>
+          )}
+        </ToastRegion>
+        <main id="contenido" className="mx-auto max-w-7xl px-4 pb-28 pt-5 md:px-6 md:pb-8">
+          <AnimatePresence mode="wait">
+            <motion.section
+              key={activeView}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.2, ease: 'easeOut' }}
+              className="min-w-0"
+            >
+              {content}
+            </motion.section>
+          </AnimatePresence>
+        </main>
+        <div id="thermalab-print-report" className="print-report" aria-hidden="true" />
+        <BottomTabBar activeView={activeView} onNavigate={setActiveView} />
+        <footer className="no-print mx-auto max-w-7xl px-4 pb-8 text-xs text-muted-foreground md:px-6">
+          <span>ThermaLab — Transferencia de calor · {developers}</span>
+        </footer>
+        <HelpPanel open={helpOpen} onClose={() => setHelpOpen(false)} />
+      </div>
+    </MotionConfig>
   );
 }
