@@ -2,8 +2,18 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { createAgent, registerTools } from '@ui-sdk/react/agent';
 import { Toast, ToastDescription, ToastRegion, ToastTitle, createToaster } from '@ui-sdk/react/toast';
-import { Header } from './components/layout/Header';
-import { BottomTabBar } from './components/layout/BottomTabBar';
+import { AppSidebar } from './components/layout/AppSidebar';
+import { NAV_ITEMS } from './components/layout/navigation';
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from './components/ui/breadcrumb';
+import { Separator } from './components/ui/separator';
+import { SidebarInset, SidebarProvider, SidebarTrigger } from './components/ui/sidebar';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { useSimulationHistory } from './hooks/useSimulationHistory';
@@ -159,48 +169,70 @@ export default function App() {
     setActiveView,
   ]);
 
+  const currentLabel = NAV_ITEMS.find((item) => item.id === activeView)?.label ?? 'Panel';
+
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen">
+      <SidebarProvider>
         <a href="#contenido" className="skip-link no-print">
           Saltar al contenido
         </a>
-        <Header
+        <AppSidebar
           activeView={activeView}
           dark={theme === 'dark'}
           onNavigate={setActiveView}
           onOpenHelp={() => setHelpOpen(true)}
           onToggleTheme={(dark) => setTheme(dark ? 'dark' : 'light')}
         />
-        <ToastRegion toaster={toaster} aria-label="Avisos">
-          {() => (
-            <Toast>
-              <ToastTitle />
-              <ToastDescription />
-            </Toast>
-          )}
-        </ToastRegion>
-        <main id="contenido" className="mx-auto max-w-7xl px-4 pb-28 pt-5 md:px-6 md:pb-8">
-          <AnimatePresence mode="wait">
-            <motion.section
-              key={activeView}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.2, ease: 'easeOut' }}
-              className="min-w-0"
-            >
-              {content}
-            </motion.section>
-          </AnimatePresence>
-        </main>
+        <SidebarInset id="contenido" className="min-h-svh">
+          <header className="no-print flex h-12 shrink-0 items-center gap-2 border-b border-border px-3">
+            <SidebarTrigger />
+            <Separator orientation="vertical" className="h-4" />
+            <Breadcrumb>
+              <BreadcrumbList>
+                <BreadcrumbItem>
+                  <BreadcrumbLink
+                    render={<button type="button" onClick={() => setActiveView('dashboard')} />}
+                  >
+                    ThermaLab
+                  </BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator />
+                <BreadcrumbItem>
+                  <BreadcrumbPage>{currentLabel}</BreadcrumbPage>
+                </BreadcrumbItem>
+              </BreadcrumbList>
+            </Breadcrumb>
+          </header>
+          <ToastRegion toaster={toaster} aria-label="Avisos">
+            {() => (
+              <Toast>
+                <ToastTitle />
+                <ToastDescription />
+              </Toast>
+            )}
+          </ToastRegion>
+          <div className="mx-auto w-full max-w-7xl flex-1 px-4 py-5 md:px-6">
+            <AnimatePresence mode="wait">
+              <motion.section
+                key={activeView}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.2, ease: 'easeOut' }}
+                className="min-w-0"
+              >
+                {content}
+              </motion.section>
+            </AnimatePresence>
+          </div>
+          <footer className="no-print mx-auto w-full max-w-7xl px-4 pb-8 text-xs text-muted-foreground md:px-6">
+            <span>ThermaLab — Transferencia de calor · {developers}</span>
+          </footer>
+        </SidebarInset>
         <div id="thermalab-print-report" className="print-report" aria-hidden="true" />
-        <BottomTabBar activeView={activeView} onNavigate={setActiveView} />
-        <footer className="no-print mx-auto max-w-7xl px-4 pb-8 text-xs text-muted-foreground md:px-6">
-          <span>ThermaLab — Transferencia de calor · {developers}</span>
-        </footer>
         <HelpPanel open={helpOpen} onClose={() => setHelpOpen(false)} />
-      </div>
+      </SidebarProvider>
     </MotionConfig>
   );
 }

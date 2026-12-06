@@ -4,9 +4,49 @@
 @import "shadcn/tailwind.css";
 @import "@ui-sdk/core/web.css" layer(components);
 
+@custom-variant dark (&:is(.dark *));
+
 @theme inline {
   --font-sans: "Rethink Sans", "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
 :root {
@@ -93,7 +133,7 @@
   --sidebar-accent: oklch(0.269 0 0);
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --sidebar-ring: oklch(0.439 0 0);
   --ui-background: var(--background);
   --ui-foreground: var(--foreground);
   --ui-muted: var(--muted);
@@ -190,23 +230,35 @@ body {
   height: 1.25rem;
 }
 
-.nav-tab {
+[data-sidebar='menu-button'] {
   height: auto;
-  min-height: 3.4rem;
+  min-height: 2rem;
   width: 100%;
-  flex-direction: column;
-  gap: 0.2rem;
-  white-space: normal;
-  padding: 0.35rem 0.2rem;
-  border-color: transparent;
+  justify-content: flex-start;
+  border: 0;
   background: transparent;
-  line-height: 1.1;
+  padding: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 400;
+  white-space: nowrap;
+  box-shadow: none;
 }
 
-.nav-tab[aria-current="page"] {
-  background: var(--accent);
-  color: var(--accent-foreground);
-  border-color: transparent;
+[data-sidebar='menu-button'][data-active] {
+  background: var(--sidebar-accent);
+  color: var(--sidebar-accent-foreground);
+  font-weight: 500;
+}
+
+[data-slot='dialog-content'][data-mobile='true'] {
+  inset: 0 auto 0 0;
+  margin: 0;
+  height: 100dvh;
+  max-height: none;
+  width: min(18rem, 100vw);
+  max-width: 100vw;
+  border-radius: 0;
+  transform: none;
 }
 
 .help-sheet {
@@ -245,9 +297,11 @@ body {
     color: #171717 !important;
   }
 
-  body::before,
-  header,
-  .bottom-tab-bar,
+  [data-slot='sidebar'],
+  [data-slot='sidebar-container'],
+  [data-slot='sidebar-gap'],
+  [data-slot='sidebar-trigger'],
+  [data-sidebar='rail'],
   footer,
   .no-print {
     display: none !important;
