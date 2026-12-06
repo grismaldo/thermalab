@@ -34,6 +34,79 @@ const air: Fluid = {
   Pr: 0.7296,
 };
 
+describe('perfiles y casos a mano', () => {
+  it('pared plana: Q = k A ΔT / L y perfil lineal', () => {
+    const result = calculateFlatConduction(0.72, 10, 0.2, 30, 18);
+    expect(result.q).toBeCloseTo((0.72 * 10 * 12) / 0.2, 8);
+    expect(result.resistance).toBeCloseTo(0.2 / (0.72 * 10), 8);
+    const mid = result.profile[10];
+    expect(mid.x).toBeCloseTo(0.1, 6);
+    expect(mid.temperatura).toBeCloseTo(24, 6);
+  });
+
+  it('multicapa: R en serie y perfil por tramos', () => {
+    const layers = [
+      { name: 'Ladrillo', k: 0.72, L: 0.2 },
+      { name: 'Lana', k: 0.035, L: 0.05 },
+      { name: 'Yeso', k: 0.43, L: 0.01 },
+    ];
+    const area = 10;
+    const resistances = layers.map((layer) => layer.L / (layer.k * area));
+    const total = resistances.reduce((sum, value) => sum + value, 0);
+    const result = calculateMultilayerConduction(layers, area, 30, 18, 432);
+    expect(result.totalResistance).toBeCloseTo(total, 8);
+    expect(result.q).toBeCloseTo(12 / total, 6);
+    expect(result.profile[0].temperatura).toBe(30);
+    expect(result.profile[1].temperatura).toBeCloseTo(30 - result.q * resistances[0], 6);
+    expect(result.profile[3].temperatura).toBeCloseTo(18, 5);
+  });
+
+  it('cilindro: el perfil sigue el logaritmo del radio', () => {
+    const k = 15;
+    const length = 2;
+    const inner = 0.05;
+    const outer = 0.08;
+    const result = calculateCylinderConduction(k, length, inner, outer, 120, 40);
+    const sample = result.profile[8];
+    const radius = sample.x as number;
+    const expected =
+      120 - ((120 - 40) * Math.log(radius / inner)) / Math.log(outer / inner);
+    expect(sample.temperatura).toBeCloseTo(expected, 5);
+    const linearRadius = (inner + outer) / 2;
+    const linearSample = result.profile.reduce((best, point) =>
+      Math.abs((point.x as number) - linearRadius) < Math.abs((best.x as number) - linearRadius) ? point : best,
+    );
+    expect(linearSample.temperatura).not.toBeCloseTo(80, 0);
+  });
+
+  it('esfera: el perfil sigue 1/r', () => {
+    const k = 0.72;
+    const inner = 0.1;
+    const outer = 0.15;
+    const result = calculateSphereConduction(k, inner, outer, 80, 25);
+    const sample = result.profile[8];
+    const radius = sample.x as number;
+    const expected = 80 - ((80 - 25) * (1 / inner - 1 / radius)) / (1 / inner - 1 / outer);
+    expect(sample.temperatura).toBeCloseTo(expected, 5);
+  });
+
+  it('radiación: Q = ε σ A (Ts⁴ − Ta⁴) en kelvin', () => {
+    const epsilon = 0.9;
+    const area = 1;
+    const surface = 100;
+    const ambient = 20;
+    const surfaceK = toKelvin(surface);
+    const ambientK = toKelvin(ambient);
+    const expected = epsilon * SIGMA * area * (surfaceK ** 4 - ambientK ** 4);
+    expect(calculateRadiation(epsilon, area, surface, ambient).q).toBeCloseTo(expected, 6);
+  });
+
+  it('convección: Q = h A (Ts − Tf)', () => {
+    const result = calculateForcedConvection(air, 2, 0.5, 0.25, 80, 25, 'plate');
+    expect(result.q).toBeCloseTo(result.h * 0.25 * (80 - 25), 8);
+  });
+});
+
 describe('calculateFlatConduction', () => {
   it('reproduce el caso ladrillo de la práctica 1 (432 W)', () => {
     const result = calculateFlatConduction(0.72, 10, 0.2, 30, 18);

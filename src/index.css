@@ -250,6 +250,11 @@ body {
   font-weight: 500;
 }
 
+[data-slot='tooltip-content'][hidden],
+[data-slot='tooltip-content']:not([data-open]) {
+  display: none;
+}
+
 [data-slot='dialog-content'][data-mobile='true'] {
   inset: 0 auto 0 0;
   margin: 0;

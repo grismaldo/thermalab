@@ -662,9 +662,22 @@ export function ConductionModule({ loadedSimulation, onLoaded, onSave }: Conduct
             yLabel="Temperatura (°C)"
           />
         </Card>
-        <Card title="Comparación entre materiales" subtitle="Misma geometría, distinta conductividad (k)">
-          <ComparisonBarChart data={comparisonData} dataKey="q" name="Q (W)" color="var(--chart-2)" />
+        <Card title="Comparación entre materiales" subtitle="Misma geometría y mismas temperaturas, distinta conductividad">
+          <ComparisonBarChart data={comparisonData} dataKey="q" name="Calor (W)" color="var(--chart-2)" />
         </Card>
+        {mode === 'multilayer' && errors.length === 0 ? (
+          <Card title="Resistencia de cada capa" subtitle="R = espesor / (conductividad · área). La barra más alta frena más el calor.">
+            <ComparisonBarChart
+              data={layers.map((layer) => ({
+                label: layer.name,
+                resistencia: layer.L / (layer.k * area),
+              }))}
+              dataKey="resistencia"
+              name="Resistencia (K/W)"
+              color="var(--chart-3)"
+            />
+          </Card>
+        ) : null}
       </div>
 
       <Card title="Fórmula activa" subtitle={formulaBlock.note}>

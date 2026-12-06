@@ -5,6 +5,7 @@ import { Checkbox, CheckboxIndicator } from '@ui-sdk/react/checkbox';
 import { Field, FieldLabel } from '@ui-sdk/react/field';
 import { FileInput, FileInputTrigger } from '@ui-sdk/react/file-input';
 import { Input } from '@ui-sdk/react/input';
+import { ComparisonBarChart } from '../components/charts/ComparisonBarChart';
 import { Badge } from '../components/ui/Badge';
 import { Card } from '../components/ui/Card';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
@@ -71,6 +72,17 @@ export function HistoryView({
       return simulation.name.toLowerCase().includes(needle) || simulation.practice.toLowerCase().includes(needle);
     });
   }, [moduleFilter, query, simulations]);
+
+  const heatTrend = useMemo(
+    () =>
+      simulations.flatMap((simulation) => {
+        const heat = simulation.results.q;
+        if (typeof heat !== 'number' || !Number.isFinite(heat)) return [];
+        const shortName = simulation.name.length > 18 ? `${simulation.name.slice(0, 16)}…` : simulation.name;
+        return [{ label: shortName, calor: heat }];
+      }),
+    [simulations],
+  );
 
   const compared = simulations.filter((simulation) => compareIds.includes(simulation.id)).slice(0, 2);
   const comparisonKeys = Array.from(new Set(compared.flatMap((item) => Object.keys(item.results)))).filter((key) =>
@@ -159,6 +171,12 @@ export function HistoryView({
           {importControl}
         </div>
       </div>
+
+      {heatTrend.length > 0 ? (
+        <Card title="Calor de las prácticas guardadas" subtitle="Cada barra es el calor transferido (W) de una simulación del historial.">
+          <ComparisonBarChart data={heatTrend} dataKey="calor" name="Calor (W)" color="var(--chart-1)" />
+        </Card>
+      ) : null}
 
       {compared.length === 2 && (
         <Card title="Comparación" subtitle="Dos corridas lado a lado">

@@ -25,18 +25,18 @@ export function ComparisonBarChart({
     );
   }
 
-  const config: ChartConfig = {
+  const config = {
     [dataKey]: { label: name, color },
-  };
+  } satisfies ChartConfig;
 
   return (
-    <ChartContainer config={config} className="h-72">
-      <BarChart data={data} margin={{ top: 12, right: 8, left: 0, bottom: 8 }} accessibilityLayer>
-        <CartesianGrid vertical={false} strokeDasharray="3 3" />
-        <XAxis dataKey="label" tickLine={false} axisLine={false} interval={0} angle={-18} height={56} tickMargin={8} />
-        <YAxis tickLine={false} axisLine={false} width={52} />
-        <ChartTooltip content={<ChartTooltipContent />} />
-        <Bar dataKey={dataKey} name={name} fill={`var(--color-${dataKey})`} radius={[6, 6, 0, 0]} />
+    <ChartContainer config={config} className="aspect-auto h-72 w-full">
+      <BarChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+        <CartesianGrid vertical={false} />
+        <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} interval={0} />
+        <YAxis tickLine={false} axisLine={false} width={56} tickMargin={4} />
+        <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
+        <Bar dataKey={dataKey} fill={`var(--color-${dataKey})`} radius={4} />
       </BarChart>
     </ChartContainer>
   );
