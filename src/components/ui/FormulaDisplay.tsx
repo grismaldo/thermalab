@@ -25,7 +25,7 @@ export function FormulaDisplay({ title, formula, substituted, note }: FormulaDis
       <p className="font-mono-num mt-3 overflow-x-auto rounded-lg bg-background px-3 py-2.5 text-sm leading-relaxed">
         {formula}
       </p>
-      <p className="font-mono-num mt-2 overflow-x-auto rounded-lg bg-background px-3 py-2.5 text-sm leading-relaxed text-thermal-warm">
+      <p className="font-mono-num mt-2 overflow-x-auto rounded-lg bg-background px-3 py-2.5 text-sm leading-relaxed text-foreground">
         {substituted}
       </p>
       {note ? <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{note}</p> : null}

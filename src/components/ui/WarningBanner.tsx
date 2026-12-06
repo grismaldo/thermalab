@@ -11,7 +11,7 @@ export function WarningBanner({ message, tone = 'warn' }: WarningBannerProps) {
   const Icon = tone === 'info' ? Info : AlertTriangle;
   const classes =
     tone === 'info'
-      ? 'border-thermal-cold/40 bg-thermal-cold/10 text-foreground'
+      ? 'border-border bg-muted text-foreground'
       : 'border-destructive/40 bg-destructive/10 text-foreground';
 
   return (

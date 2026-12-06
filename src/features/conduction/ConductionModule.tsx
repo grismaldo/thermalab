@@ -426,8 +426,8 @@ export function ConductionModule({ loadedSimulation, onLoaded, onSave }: Conduct
             )}
 
             {mode === 'multilayer' && (
-              <div className="space-y-3 rounded-lg border border-slate-700/70 p-3">
-                <p className="text-sm font-bold text-slate-100">Capas en serie</p>
+              <div className="space-y-3 rounded-lg border border-border p-3">
+                <p className="text-sm font-semibold">Capas en serie</p>
                 {layers.map((layer, index) => (
                   <SliderInput
                     key={layer.name}
@@ -657,13 +657,13 @@ export function ConductionModule({ loadedSimulation, onLoaded, onSave }: Conduct
         >
           <TemperatureProfileChart
             data={profile}
-            series={[{ dataKey: 'temperatura', name: 'Temperatura', color: '#f97316' }]}
+            series={[{ dataKey: 'temperatura', name: 'Temperatura', color: 'var(--chart-1)' }]}
             xLabel={mode === 'cylinder' || mode === 'sphere' ? 'Radio r (m)' : 'Posición x (m)'}
             yLabel="Temperatura (°C)"
           />
         </Card>
         <Card title="Comparación entre materiales" subtitle="Misma geometría, distinta conductividad (k)">
-          <ComparisonBarChart data={comparisonData} dataKey="q" name="Q (W)" color="#38bdf8" />
+          <ComparisonBarChart data={comparisonData} dataKey="q" name="Q (W)" color="var(--chart-2)" />
         </Card>
       </div>
 

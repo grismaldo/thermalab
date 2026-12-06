@@ -42,19 +42,21 @@ interface ThermalDiagramProps {
 
 const clamp = (value: number, min: number, max: number): number => Math.min(Math.max(value, min), max);
 
+const HEAT_HOT = '#b56a58';
+const HEAT_WARM = '#a88878';
+const HEAT_COOL = '#7d8f9c';
+const DIAGRAM_INK = '#171717';
+
 const heatColor = (temperatureC: number): string => {
-  if (temperatureC >= 250) return '#ef4444';
-  if (temperatureC >= 120) return '#f97316';
-  if (temperatureC >= 45) return '#f59e0b';
-  if (temperatureC >= 10) return '#38bdf8';
-  return '#1e3a8a';
+  if (temperatureC >= 120) return HEAT_HOT;
+  if (temperatureC >= 40) return HEAT_WARM;
+  return HEAT_COOL;
 };
 
 const layerColor = (k: number): string => {
-  if (k >= 100) return '#f97316';
-  if (k >= 5) return '#ef4444';
-  if (k >= 0.2) return '#f59e0b';
-  return '#38bdf8';
+  if (k >= 5) return HEAT_HOT;
+  if (k >= 0.2) return HEAT_WARM;
+  return HEAT_COOL;
 };
 
 export function ThermalDiagram({ type, conduction, convection, radiation }: ThermalDiagramProps) {
@@ -108,7 +110,7 @@ export function ThermalDiagram({ type, conduction, convection, radiation }: Ther
         <p className="text-sm font-semibold">{label}</p>
         {type === 'conduction' && geometry !== 'flat' && (
           <span className="font-mono-num text-xs font-semibold text-muted-foreground">
-            ri={formatNumber(ri, 3)} · ro={formatNumber(ro, 3)} m
+            Interior {formatNumber(ri, 3)} m · Exterior {formatNumber(ro, 3)} m
           </span>
         )}
       </div>
@@ -117,19 +119,19 @@ export function ThermalDiagram({ type, conduction, convection, radiation }: Ther
         <defs>
           <linearGradient id={`thermal-${type}`} x1="0%" x2="100%" y1="0%" y2="0%">
             <stop offset="0%" stopColor={heatColor(conduction?.hotC ?? convection?.surfaceC ?? radiation?.surfaceC ?? 160)} />
-            <stop offset="52%" stopColor="#f97316" />
+            <stop offset="52%" stopColor={HEAT_WARM} />
             <stop offset="100%" stopColor={heatColor(conduction?.coldC ?? convection?.fluidC ?? radiation?.ambientC ?? 25)} />
           </linearGradient>
           <radialGradient id={`radial-${type}`} cx="50%" cy="50%" r="60%">
-            <stop offset="0%" stopColor="#f97316" />
+            <stop offset="0%" stopColor={HEAT_WARM} />
             <stop offset="100%" stopColor={heatColor(radiation?.surfaceC ?? 220)} />
           </radialGradient>
           <radialGradient id="pipe-grad" cx="40%" cy="40%" r="65%">
-            <stop offset="0%" stopColor="#f97316" stopOpacity="0.9" />
-            <stop offset="100%" stopColor="#38bdf8" stopOpacity="0.75" />
+            <stop offset="0%" stopColor={HEAT_WARM} stopOpacity="0.9" />
+            <stop offset="100%" stopColor={HEAT_COOL} stopOpacity="0.75" />
           </radialGradient>
           <marker id={`arrow-${type}`} markerHeight="8" markerWidth="8" orient="auto" refX="7" refY="4">
-            <path d="M0,0 L8,4 L0,8 Z" fill={type === 'radiation' ? '#e879f9' : '#f97316'} />
+            <path d="M0,0 L8,4 L0,8 Z" fill={HEAT_WARM} />
           </marker>
         </defs>
 
@@ -150,7 +152,7 @@ export function ThermalDiagram({ type, conduction, convection, radiation }: Ther
                       fill={layerColor(layer.k)}
                       opacity={0.42 + clamp(layer.k / 50, 0, 0.34)}
                     />
-                    <line x1={x} x2={x} y1="42" y2="198" stroke="#e2e8f0" strokeOpacity="0.28" />
+                    <line x1={x} x2={x} y1="42" y2="198" stroke="currentColor" strokeOpacity="0.28" />
                   </g>,
                 );
                 return elements;
@@ -158,7 +160,7 @@ export function ThermalDiagram({ type, conduction, convection, radiation }: Ther
             ) : (
               <rect x={wallX} y="42" width={wallWidth} height="156" rx="8" fill={`url(#thermal-${type})`} opacity="0.9" />
             )}
-            <rect x={wallX} y="42" width={wallWidth} height="156" rx="8" fill="none" stroke="#e2e8f0" strokeOpacity="0.38" />
+            <rect x={wallX} y="42" width={wallWidth} height="156" rx="8" fill="none" stroke="currentColor" strokeOpacity="0.38" />
             {Array.from({ length: conductionArrowCount }).map((_, index) => (
               <line
                 key={index}
@@ -167,7 +169,7 @@ export function ThermalDiagram({ type, conduction, convection, radiation }: Ther
                 x2="565"
                 y1={76 + index * (112 / Math.max(conductionArrowCount - 1, 1))}
                 y2={76 + index * (112 / Math.max(conductionArrowCount - 1, 1))}
-                stroke="#f97316"
+                stroke={HEAT_WARM}
                 strokeWidth={conductionArrowWidth}
                 markerEnd={`url(#arrow-${type})`}
                 style={{ animationDelay: `${index * 0.16}s` }}
@@ -179,10 +181,10 @@ export function ThermalDiagram({ type, conduction, convection, radiation }: Ther
             <text x={wallEnd - 82} y="28" fill={heatColor(conduction?.coldC ?? 20)} fontSize="18" fontWeight="700">
               {formatNumber(conduction?.coldC ?? 0, 1)} °C
             </text>
-            <text x="475" y="216" fill="#fed7aa" fontSize="15" fontWeight="700">
+            <text x="475" y="216" fill="currentColor" fontSize="15" fontWeight="700">
               Q {formatNumber(conduction?.q ?? 0, 1)} W
             </text>
-            <text x="108" y="216" fill="#cbd5e1" fontSize="13" fontWeight="700">
+            <text x="108" y="216" fill="currentColor" fontSize="13" fontWeight="700">
               ΔT {formatNumber(conductionDeltaT, 1)} °C
             </text>
           </>
@@ -191,8 +193,8 @@ export function ThermalDiagram({ type, conduction, convection, radiation }: Ther
         {type === 'conduction' && geometry === 'cylinder' && (
           <>
             <ellipse cx="220" cy="120" rx={outerR * 1.15} ry={outerR} fill="url(#pipe-grad)" opacity="0.85" />
-            <ellipse cx="220" cy="120" rx={innerR * 1.15} ry={innerR} fill="#0a0f1e" opacity="0.95" />
-            <ellipse cx="220" cy="120" rx={outerR * 1.15} ry={outerR} fill="none" stroke="#e2e8f0" strokeOpacity="0.4" />
+            <ellipse cx="220" cy="120" rx={innerR * 1.15} ry={innerR} fill="{DIAGRAM_INK}" opacity="0.95" />
+            <ellipse cx="220" cy="120" rx={outerR * 1.15} ry={outerR} fill="none" stroke="currentColor" strokeOpacity="0.4" />
             {Array.from({ length: 4 }).map((_, index) => (
               <line
                 key={index}
@@ -201,22 +203,22 @@ export function ThermalDiagram({ type, conduction, convection, radiation }: Ther
                 x2="520"
                 y1={70 + index * 30}
                 y2={70 + index * 30}
-                stroke="#f97316"
+                stroke={HEAT_WARM}
                 strokeWidth={conductionArrowWidth}
                 markerEnd={`url(#arrow-${type})`}
                 style={{ animationDelay: `${index * 0.14}s` }}
               />
             ))}
             <text x="160" y="28" fill={heatColor(conduction?.hotC ?? 80)} fontSize="16" fontWeight="700">
-              Tint {formatNumber(conduction?.hotC ?? 0, 1)} °C
+              Interior {formatNumber(conduction?.hotC ?? 0, 1)} °C
             </text>
             <text x="400" y="28" fill={heatColor(conduction?.coldC ?? 20)} fontSize="16" fontWeight="700">
-              Text {formatNumber(conduction?.coldC ?? 0, 1)} °C
+              Exterior {formatNumber(conduction?.coldC ?? 0, 1)} °C
             </text>
-            <text x="400" y="216" fill="#fed7aa" fontSize="15" fontWeight="700">
+            <text x="400" y="216" fill="currentColor" fontSize="15" fontWeight="700">
               Q {formatNumber(conduction?.q ?? 0, 1)} W
             </text>
-            <text x="120" y="216" fill="#cbd5e1" fontSize="13" fontWeight="700">
+            <text x="120" y="216" fill="currentColor" fontSize="13" fontWeight="700">
               L = {formatNumber(conduction?.length ?? 0, 2)} m
             </text>
           </>
@@ -225,8 +227,8 @@ export function ThermalDiagram({ type, conduction, convection, radiation }: Ther
         {type === 'conduction' && geometry === 'sphere' && (
           <>
             <circle cx="220" cy="120" r={outerR} fill="url(#pipe-grad)" opacity="0.88" />
-            <circle cx="220" cy="120" r={innerR} fill="#0a0f1e" opacity="0.95" />
-            <circle cx="220" cy="120" r={outerR} fill="none" stroke="#e2e8f0" strokeOpacity="0.4" />
+            <circle cx="220" cy="120" r={innerR} fill="{DIAGRAM_INK}" opacity="0.95" />
+            <circle cx="220" cy="120" r={outerR} fill="none" stroke="currentColor" strokeOpacity="0.4" />
             {Array.from({ length: 5 }).map((_, index) => {
               const angle = (-40 + index * 20) * (Math.PI / 180);
               const x1 = 220 + Math.cos(angle) * (outerR + 8);
@@ -239,7 +241,7 @@ export function ThermalDiagram({ type, conduction, convection, radiation }: Ther
                   y1={y1}
                   x2={x1 + 140}
                   y2={y1}
-                  stroke="#f97316"
+                  stroke={HEAT_WARM}
                   strokeWidth={conductionArrowWidth * 0.85}
                   markerEnd={`url(#arrow-${type})`}
                   style={{ animationDelay: `${index * 0.1}s` }}
@@ -247,12 +249,12 @@ export function ThermalDiagram({ type, conduction, convection, radiation }: Ther
               );
             })}
             <text x="150" y="28" fill={heatColor(conduction?.hotC ?? 80)} fontSize="16" fontWeight="700">
-              Tint {formatNumber(conduction?.hotC ?? 0, 1)} °C
+              Interior {formatNumber(conduction?.hotC ?? 0, 1)} °C
             </text>
             <text x="400" y="28" fill={heatColor(conduction?.coldC ?? 20)} fontSize="16" fontWeight="700">
-              Text {formatNumber(conduction?.coldC ?? 0, 1)} °C
+              Exterior {formatNumber(conduction?.coldC ?? 0, 1)} °C
             </text>
-            <text x="400" y="216" fill="#fed7aa" fontSize="15" fontWeight="700">
+            <text x="400" y="216" fill="currentColor" fontSize="15" fontWeight="700">
               Q {formatNumber(conduction?.q ?? 0, 1)} W
             </text>
           </>
@@ -263,7 +265,7 @@ export function ThermalDiagram({ type, conduction, convection, radiation }: Ther
             {convection?.geometry === 'cylinder' ? (
               <>
                 <ellipse cx="160" cy="120" rx="42" ry="62" fill={heatColor(convection?.surfaceC ?? 80)} opacity="0.9" />
-                <ellipse cx="160" cy="120" rx="42" ry="62" fill="none" stroke="#e2e8f0" strokeOpacity="0.35" />
+                <ellipse cx="160" cy="120" rx="42" ry="62" fill="none" stroke="currentColor" strokeOpacity="0.35" />
               </>
             ) : (
               <rect
@@ -276,7 +278,7 @@ export function ThermalDiagram({ type, conduction, convection, radiation }: Ther
                 opacity="0.88"
               />
             )}
-            <rect x="230" y="58" width="330" height="124" rx="8" fill="#0ea5e9" opacity={flowOpacity * 0.28} />
+            <rect x="230" y="58" width="330" height="124" rx="8" fill={HEAT_COOL} opacity={flowOpacity * 0.28} />
             {Array.from({ length: flowCount }).map((_, index) => (
               <path
                 key={index}
@@ -285,7 +287,7 @@ export function ThermalDiagram({ type, conduction, convection, radiation }: Ther
                   52 + index * 22
                 }, 420 ${108 + index * 12}, 545 ${72 + index * (112 / Math.max(flowCount - 1, 1))}`}
                 fill="none"
-                stroke={convectionVelocity > 0.5 ? '#38bdf8' : '#e879f9'}
+                stroke={convectionVelocity > 0.5 ? HEAT_COOL : HEAT_WARM}
                 strokeOpacity={flowOpacity}
                 strokeWidth={convectionStroke}
                 markerEnd={`url(#arrow-${type})`}
@@ -298,10 +300,10 @@ export function ThermalDiagram({ type, conduction, convection, radiation }: Ther
             <text x="382" y="45" fill={heatColor(convection?.fluidC ?? 20)} fontSize="18" fontWeight="700">
               Fluido {formatNumber(convection?.fluidC ?? 0, 1)} °C
             </text>
-            <text x="240" y="206" fill="#bae6fd" fontSize="14" fontWeight="700">
+            <text x="240" y="206" fill="currentColor" fontSize="14" fontWeight="700">
               v {formatNumber(convectionVelocity, 2)} m/s · Qv {formatNumber(convection?.flowRate ?? 0, 3)} m³/s
             </text>
-            <text x="88" y="206" fill="#ddd6fe" fontSize="14" fontWeight="700">
+            <text x="88" y="206" fill="currentColor" fontSize="14" fontWeight="700">
               {convection?.regime ?? 'Régimen'} · h {formatNumber(convectionH, 1)}
             </text>
           </>
@@ -317,7 +319,7 @@ export function ThermalDiagram({ type, conduction, convection, radiation }: Ther
                 cy="120"
                 r={radiationRadius + 24 + index * 25}
                 fill="none"
-                stroke={index === 0 ? '#f97316' : index === 1 ? '#e879f9' : '#38bdf8'}
+                stroke={index === 0 ? HEAT_WARM : HEAT_COOL}
                 strokeWidth={ringStroke - index * 0.8}
                 strokeOpacity={ringOpacity - index * 0.16}
               />
@@ -330,20 +332,20 @@ export function ThermalDiagram({ type, conduction, convection, radiation }: Ther
                 x2="535"
                 y1={56 + index * (128 / Math.max(radiationLineCount - 1, 1))}
                 y2={56 + index * (128 / Math.max(radiationLineCount - 1, 1))}
-                stroke="#e879f9"
+                stroke={HEAT_WARM}
                 strokeWidth={clamp(3 + epsilon * 5, 3, 8)}
                 strokeOpacity={ringOpacity}
                 markerEnd={`url(#arrow-${type})`}
                 style={{ animationDelay: `${index * 0.1}s` }}
               />
             ))}
-            <text x="110" y="214" fill="#fed7aa" fontSize="16" fontWeight="700">
+            <text x="110" y="214" fill="currentColor" fontSize="16" fontWeight="700">
               ε {formatNumber(epsilon, 3)}
             </text>
-            <text x="350" y="42" fill="#ddd6fe" fontSize="16" fontWeight="700">
+            <text x="350" y="42" fill="currentColor" fontSize="16" fontWeight="700">
               Qneto {formatNumber(radiation?.q ?? 0, 1)} W
             </text>
-            <text x="340" y="214" fill="#bae6fd" fontSize="14" fontWeight="700">
+            <text x="340" y="214" fill="currentColor" fontSize="14" fontWeight="700">
               {formatNumber(radiation?.surfaceC ?? 0, 1)} °C → {formatNumber(radiation?.ambientC ?? 0, 1)} °C
             </text>
           </>

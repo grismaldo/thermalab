@@ -442,13 +442,13 @@ export function ConvectionModule({ loadedSimulation, onLoaded, onSave }: Convect
         <Card title="Perfil de enfriamiento" subtitle="Estimación para placa de acero de 5 mm">
           <TemperatureProfileChart
             data={coolingProfile}
-            series={[{ dataKey: 'temperatura', name: 'Temperatura', color: '#38bdf8' }]}
+            series={[{ dataKey: 'temperatura', name: 'Temperatura', color: 'var(--chart-1)' }]}
             xLabel="Tiempo"
             yLabel="Temperatura (°C)"
           />
         </Card>
         <Card title="Comparación entre fluidos" subtitle="Misma geometría, velocidad y temperaturas">
-          <ComparisonBarChart data={comparisonData} dataKey="q" name="Q (W)" color="#f97316" />
+          <ComparisonBarChart data={comparisonData} dataKey="q" name="Q (W)" color="var(--chart-2)" />
         </Card>
       </div>
 

@@ -21,7 +21,7 @@ const rowsFor = (record: Record<string, SimulationValue>): string =>
       const label = labelForKey(key);
       if (!label) return [];
       return [
-        `<tr><td style="padding:6px; border-bottom:1px solid #e7e0d6;">${escapeHtml(label)}</td><td style="padding:6px; border-bottom:1px solid #e7e0d6;">${escapeHtml(formatSimulationValue(key, value))}</td></tr>`,
+        `<tr><td style="padding:6px; border-bottom:1px solid #e5e5e5;">${escapeHtml(label)}</td><td style="padding:6px; border-bottom:1px solid #e5e5e5;">${escapeHtml(formatSimulationValue(key, value))}</td></tr>`,
       ];
     })
     .join('');
@@ -41,9 +41,9 @@ export function PrintReportButton({
     if (!container) return;
 
     container.innerHTML = `
-      <article style="font-family: 'Rethink Sans', sans-serif; padding: 24px; color: #1c1916;">
+      <article style="font-family: 'Rethink Sans', sans-serif; padding: 24px; color: #171717;">
         <h1 style="font-size: 22px; margin: 0 0 4px;">ThermaLab — Informe de práctica</h1>
-        <p style="margin: 0 0 16px; color: #5c534a;">Universidad Técnica de Manabí · Transferencia de calor · Grismaldo Bope</p>
+        <p style="margin: 0 0 16px; color: #737373;">Universidad Técnica de Manabí · Transferencia de calor · Grismaldo Bope</p>
         <h2 style="font-size: 18px; margin: 0 0 8px;">${escapeHtml(title)}</h2>
         <p style="margin: 0 0 4px;"><strong>Módulo:</strong> ${escapeHtml(module)}</p>
         <p style="margin: 0 0 16px;"><strong>Práctica:</strong> ${escapeHtml(practice)}</p>
@@ -59,16 +59,16 @@ export function PrintReportButton({
         </table>
         ${
           formula
-            ? `<h3 style="font-size: 15px; margin: 16px 0 8px;">Fórmula</h3><pre style="background:#f6f3ee; padding:12px; border-radius:8px; white-space:pre-wrap;">${escapeHtml(formula)}</pre>`
+            ? `<h3 style="font-size: 15px; margin: 16px 0 8px;">Fórmula</h3><pre style="background:#f5f5f5; padding:12px; border-radius:8px; white-space:pre-wrap;">${escapeHtml(formula)}</pre>`
             : ''
         }
         ${
           substituted
-            ? `<pre style="background:#fff6ea; padding:12px; border-radius:8px; white-space:pre-wrap;">${escapeHtml(substituted)}</pre>`
+            ? `<pre style="background:#f5f5f5; padding:12px; border-radius:8px; white-space:pre-wrap;">${escapeHtml(substituted)}</pre>`
             : ''
         }
         ${interpretation ? `<p style="margin-top:16px; font-size:13px;">${escapeHtml(interpretation)}</p>` : ''}
-        <p style="margin-top:24px; font-size:11px; color:#5c534a;">Generado con ThermaLab · ${escapeHtml(new Date().toLocaleString('es-EC'))}</p>
+        <p style="margin-top:24px; font-size:11px; color:#737373;">Generado con ThermaLab · ${escapeHtml(new Date().toLocaleString('es-EC'))}</p>
       </article>
     `;
 

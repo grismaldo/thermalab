@@ -52,7 +52,7 @@ export function Dashboard({ onNavigate, stats }: DashboardProps) {
         <div>
           <Badge tone="neutral">Laboratorio virtual · UTM</Badge>
           <h2 className="mt-4 max-w-xl text-4xl font-semibold tracking-tight md:text-6xl">ThermaLab</h2>
-          <p className="mt-3 max-w-xl text-lg font-medium text-thermal-warm md:text-xl">
+          <p className="mt-3 max-w-xl text-lg font-medium text-foreground md:text-xl">
             Ves el calor. No una hoja de cálculo.
           </p>
           <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground md:text-base">
@@ -93,7 +93,7 @@ export function Dashboard({ onNavigate, stats }: DashboardProps) {
               </div>
               <h3 className="mt-5 text-xl font-semibold">{card.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{card.copy}</p>
-              <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary">
+              <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-foreground">
                 Abrir módulo
                 <ArrowRight size={14} aria-hidden="true" />
               </span>
@@ -105,7 +105,7 @@ export function Dashboard({ onNavigate, stats }: DashboardProps) {
       <ol className="grid gap-6 sm:grid-cols-3">
         {steps.map((step) => (
           <li key={step.n}>
-            <p className="font-mono-num text-xs font-semibold tracking-widest text-primary">{step.n}</p>
+            <p className="font-mono-num text-xs font-semibold tracking-widest text-muted-foreground">{step.n}</p>
             <h3 className="mt-2 text-base font-semibold">{step.title}</h3>
             <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{step.copy}</p>
           </li>

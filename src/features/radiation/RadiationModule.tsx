@@ -362,7 +362,7 @@ export function RadiationModule({ loadedSimulation, onLoaded, onSave }: Radiatio
         <Card title="Calor radiado según la emisividad" subtitle="ε desde 0 hasta 1,0">
           <TemperatureProfileChart
             data={emissivityCurve}
-            series={[{ dataKey: 'q', name: 'Q', color: '#e879f9' }]}
+            series={[{ dataKey: 'q', name: 'Q', color: 'var(--chart-1)' }]}
             xLabel="Emisividad"
             yLabel="Q (W)"
           />
@@ -371,9 +371,9 @@ export function RadiationModule({ loadedSimulation, onLoaded, onSave }: Radiatio
           <TemperatureProfileChart
             data={temperatureCurve}
             series={[
-              { dataKey: 'e1', name: 'ε 1,0', color: '#f97316' },
-              { dataKey: 'e0_5', name: 'ε 0,5', color: '#38bdf8' },
-              { dataKey: 'e0_1', name: 'ε 0,1', color: '#e879f9' },
+              { dataKey: 'e1', name: 'ε 1,0', color: 'var(--chart-1)' },
+              { dataKey: 'e0_5', name: 'ε 0,5', color: 'var(--chart-2)' },
+              { dataKey: 'e0_1', name: 'ε 0,1', color: 'var(--chart-3)' },
             ]}
             xLabel="Temperatura"
             yLabel="Q (W)"
@@ -383,7 +383,7 @@ export function RadiationModule({ loadedSimulation, onLoaded, onSave }: Radiatio
 
       <div className="grid gap-5 xl:grid-cols-2">
         <Card title="Comparación entre superficies" subtitle="Misma área y temperatura, distinta emisividad">
-          <ComparisonBarChart data={comparisonData} dataKey="q" name="Q (W)" color="#e879f9" />
+          <ComparisonBarChart data={comparisonData} dataKey="q" name="Q (W)" color="var(--chart-4)" />
         </Card>
         <Card title="Fórmula activa" subtitle={practice}>
           <FormulaDisplay
